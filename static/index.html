@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de IMC</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f3f4f6;display:grid;place-items:center;min-height:100vh;margin:0}
+  main{background:#fff;padding:2rem;border-radius:12px;box-shadow:0 2px 12px #0002;width:min(92vw,360px)}
+  h1{margin-top:0;font-size:1.4rem}
+  label{display:block;margin:.8rem 0 .2rem}
+  input,button{width:100%;padding:.6rem;font-size:1rem;box-sizing:border-box}
+  button{margin-top:1rem;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer}
+  #res{margin-top:1rem;font-weight:600}
+  .erro{color:#b91c1c}
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculadora de IMC</h1>
+  <form id="f">
+    <label for="peso">Peso (kg)</label>
+    <input id="peso" required inputmode="decimal" placeholder="70">
+    <label for="altura">Altura (m)</label>
+    <input id="altura" required inputmode="decimal" placeholder="1,75">
+    <button>Calcular</button>
+  </form>
+  <div id="res"></div>
+</main>
+<script>
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const res = document.getElementById('res');
+  const r = await fetch('/api/imc', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({peso: peso.value, altura: altura.value})
+  });
+  const d = await r.json();
+  res.className = r.ok ? '' : 'erro';
+  res.textContent = r.ok
+    ? `IMC: ${d.imc.toFixed(2).replace('.', ',')} kg/m² — ${d.classificacao}`
+    : d.erro;
+});
+</script>
+</body>
+</html>
